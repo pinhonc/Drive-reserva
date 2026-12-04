@@ -1,7 +1,6 @@
 /* Cardápio do Drive in Burger — aba na tela de acompanhamento do cliente. */
 (function () {
   "use strict";
-  var LINK = "https://pratodigital.com.br/driveinburger/";
   var C = [
     { id: "exec", nome: "Executivos", nota: "Somente no almoço", itens: [
       ["Frango à Milanesa", "39,90", "Arroz, Frango à Milanesa, Purê de Batata, Alface e Tomate"],
@@ -106,7 +105,7 @@
   ];
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function build() {
-    var h = '<div class="cd-chips" id="cdChips">' + C.map(function (c) { return '<button type="button" data-cat="' + c.id + '">' + esc(c.nome) + "</button>"; }).join("") + "</div>";
+    var h = '<button type="button" class="cd-back" id="cdBack">← Voltar para minha posição</button><div class="cd-chips" id="cdChips">' + C.map(function (c) { return '<button type="button" data-cat="' + c.id + '">' + esc(c.nome) + "</button>"; }).join("") + "</div>";
     C.forEach(function (c) {
       h += '<section class="cd-sec" id="cd-' + c.id + '"><h3>' + esc(c.nome) + "</h3>" + (c.nota ? '<p class="cd-nota">' + esc(c.nota) + "</p>" : "");
       c.itens.forEach(function (i) {
@@ -114,23 +113,18 @@
       });
       h += "</section>";
     });
-    h += '<a class="cd-link" href="' + LINK + '" target="_blank" rel="noopener">Abrir o cardápio digital completo</a>';
     return h;
   }
   function init() {
-    var bp = document.getElementById("tabBtnPos"), bc = document.getElementById("tabBtnCard"),
-        pp = document.getElementById("tabPos"), pc = document.getElementById("tabCard");
-    if (!bp || !bc || !pp || !pc) return;
+    var pp = document.getElementById("tabPos"), pc = document.getElementById("tabCard");
+    if (!pp || !pc) return;
     pc.innerHTML = build();
     function show(card) {
       pp.hidden = card; pc.hidden = !card;
-      bp.classList.toggle("on", !card); bc.classList.toggle("on", card);
-      bp.setAttribute("aria-selected", String(!card)); bc.setAttribute("aria-selected", String(card));
-      if (card) window.scrollTo(0, 0);
+      window.scrollTo(0, 0);
     }
-    bp.onclick = function () { show(false); };
-    bc.onclick = function () { show(true); };
     var go = document.getElementById("btnCardapio"); if (go) go.onclick = function () { show(true); };
+    pc.querySelector("#cdBack").onclick = function () { show(false); };
     pc.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("[data-cat]"); if (!b) return;
       var el = document.getElementById("cd-" + b.getAttribute("data-cat")); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
